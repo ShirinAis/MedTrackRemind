@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedTrackRemind</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230f6b5c'/><path d='M10.5 5.5a4.2 4.2 0 0 1 6 6l-5 5a4.2 4.2 0 0 1-6-6z M8 8l6 6' fill='none' stroke='white' stroke-width='2'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M7 7l7 7"/></svg>
+      </span>
+      <div>
+        <strong>MedTrack<span>Remind</span></strong>
+        <small>Дәрі үйлесімділігінің еске салғышы</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="monitor" id="monitor"><i></i><span>Монитор белсенді</span></span>
+      <time class="clock" id="clock">--:--:--</time>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="next card" id="next">
+      <p class="eyebrow">Келесі қабылдау</p>
+      <div class="next-body">
+        <div>
+          <h1 id="next-drug">—</h1>
+          <p id="next-desc" class="muted">Кесте бос</p>
+        </div>
+        <div class="next-time">
+          <span id="next-at" class="mono">--:--</span>
+          <small id="next-in" class="muted"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="status card" id="status">
+      <p class="eyebrow">Кестедегі қайшылықтар</p>
+      <div id="status-body"></div>
+    </section>
+
+    <section class="schedule card">
+      <div class="card-head">
+        <h2>Бүгінгі кесте</h2>
+        <span class="count" id="schedule-count">0</span>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <section class="forms card">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="schedule">Кестеге қосу</button>
+        <button role="tab" aria-selected="false" data-tab="drug">Дәрі</button>
+        <button role="tab" aria-selected="false" data-tab="pair">Үйлеспейтін жұп</button>
+      </div>
+
+      <form data-panel="schedule" data-endpoint="/api/schedule">
+        <label>Дәрі аты<input name="name" list="drug-names" required autocomplete="off"></label>
+        <fieldset class="segmented">
+          <legend>Түрі</legend>
+          <label><input type="radio" name="type" value="TABLET" checked><span>Таблетка</span></label>
+          <label><input type="radio" name="type" value="INJECTION"><span>Инъекция</span></label>
+          <label><input type="radio" name="type" value="DROPS"><span>Тамшы</span></label>
+        </fieldset>
+        <div class="row">
+          <label>Мөлшер<input name="amount" type="number" min="0.01" step="any" value="1" required></label>
+          <label>Уақыты<input name="time" type="time" required></label>
+        </div>
+        <button class="primary" type="submit">Кестеге қосу</button>
+      </form>
+
+      <form data-panel="drug" data-endpoint="/api/drugs" hidden>
+        <label>Аты<input name="name" required autocomplete="off"></label>
+        <label>Түрі
+          <select name="form">
+            <option>таблетка</option>
+            <option>инъекция</option>
+            <option>тамшы</option>
+          </select>
+        </label>
+        <label>Доза (мг)<input name="doseMg" type="number" min="0" step="any" required></label>
+        <button class="primary" type="submit">Дәрі қосу</button>
+      </form>
+
+      <form data-panel="pair" data-endpoint="/api/interactions" hidden>
+        <div class="row pair-row">
+          <label>1-дәрі<input name="a" list="drug-names" required autocomplete="off"></label>
+          <span class="plus" aria-hidden="true">⨯</span>
+          <label>2-дәрі<input name="b" list="drug-names" required autocomplete="off"></label>
+        </div>
+        <p class="hint">Монитор жаңа жұпты ~1 секундта тауып, дабыл береді.</p>
+        <button class="primary danger" type="submit">Жұп қосу</button>
+      </form>
+      <p class="form-error" id="form-error" role="alert"></p>
+    </section>
+
+    <section class="drugs card">
+      <div class="card-head">
+        <h2>Дәрілер</h2>
+        <span class="count" id="drug-count">0</span>
+      </div>
+      <ul class="chips" id="drugs"></ul>
+    </section>
+
+    <section class="pairs card">
+      <div class="card-head">
+        <h2>Үйлеспейтін жұптар</h2>
+        <span class="count" id="pair-count">0</span>
+      </div>
+      <ul class="pair-list" id="pairs"></ul>
+    </section>
+
+    <section class="log card">
+      <div class="card-head">
+        <h2>Хабарлар журналы</h2>
+      </div>
+      <ul class="log-list" id="log"></ul>
+    </section>
+  </main>
+
+  <datalist id="drug-names"></datalist>
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <script src="app.js"></script>
+</body>
+</html>

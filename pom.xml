@@ -10,6 +10,8 @@
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- property, not plugin <mainClass>: only a property lets -Dexec.mainClass override it -->
+    <exec.mainClass>medtrack.Main</exec.mainClass>
   </properties>
   <dependencies>
     <dependency>
@@ -35,9 +37,6 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.1.1</version>
-        <configuration>
-          <mainClass>medtrack.Main</mainClass>
-        </configuration>
       </plugin>
     </plugins>
   </build>
